@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>External Entries — mockup</title>
+<style>
+:root{
+  --orange:#F58220;--orange-dark:#D9690B;--orange-pale:#FEF1E5;
+  --ink:#1F2933;--slate:#52606D;--slate-light:#9AA5B1;--line:#E4E7EB;--bg:#F5F6F8;--card:#fff;
+  --green:#2E9E5B;--green-t:#E6F5EC;--amber:#B07C0C;--amber-dot:#E0A11B;--amber-t:#FCF3DD;
+  --red:#C0362C;--red-t:#FDECEA;--grey:#9AA2AB;--grey-t:#EEF0F2;
+  --t-inv:#2B7BB9;--t-inv-t:#E5F0F9;--t-reg:#5146A8;--t-reg-t:#ECEAF8;
+  --radius:14px;--shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+.nav{background:#fff;border-bottom:1px solid var(--line);height:52px;display:flex;align-items:center;gap:22px;padding:0 20px;font-size:13px;color:var(--slate);overflow-x:auto;white-space:nowrap}
+.nav b{color:var(--orange);font-size:15px;margin-right:8px}
+.nav .on{color:var(--ink);font-weight:600;border-bottom:2px solid var(--orange);padding:15px 0 13px}
+.mock{background:#FFF8E6;border-bottom:1px solid #F3E0B0;font-size:12px;color:#7A5A00;padding:8px 20px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.mock select{font-size:12px;padding:3px 6px;border:1px solid #E6CF95;border-radius:6px;background:#fff}
+.wrap{max-width:1280px;margin:0 auto;padding:18px 16px 60px}
+.head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+h1{font-size:26px;font-weight:800;margin:0}
+.crumb{font-size:12px;color:var(--slate-light)}.crumb b{color:var(--slate)}
+.sub{color:var(--slate);font-size:13px;margin-top:3px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer;color:var(--ink);font-family:inherit}
+.btn.primary{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:600}
+.btn.sm{padding:4px 9px;font-size:12px}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:12px 14px;cursor:pointer;text-align:left;font-family:inherit}
+.tile .n{font-size:24px;font-weight:800;line-height:1.1}
+.tile .l{font-size:12px;color:var(--slate);margin-top:2px}
+.tile.red .n{color:var(--red)}.tile.amber .n{color:var(--amber)}.tile.hot{border:2px solid var(--red)}
+.tile.on{outline:2px solid var(--orange);outline-offset:-1px}
+/* filters: Policies house-style chips */
+.bar{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:10px 12px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:12px}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--slate-light);font-weight:600;margin-right:4px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.chip{border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--slate);padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.chip:hover{background:var(--bg)}
+.chip.on{border-color:var(--orange);background:var(--orange-pale);color:var(--orange-dark)}
+.toggle{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--slate);cursor:pointer}
+.search{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;min-width:200px;margin-left:auto}
+/* table */
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px}
+.card>h3{margin:0;font-size:14px;padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.card>h3 small{font-weight:400;color:var(--slate);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--slate);font-size:11.5px;padding:8px 10px;border-bottom:1px solid var(--line);background:#FAFBFC;white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.row{cursor:pointer}tr.row:hover td{background:#FBFBFC}
+tr.fin td{color:var(--slate-light)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.red{background:var(--red)}.dot.amber{background:var(--amber-dot)}.dot.green{background:var(--green)}.dot.grey{background:var(--grey)}
+.comp b{display:block}.comp span{font-size:12px;color:var(--slate)}
+.club{font-size:11px;font-weight:700;background:var(--ink);color:#fff;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.stage{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--grey-t);color:var(--slate);white-space:nowrap}
+.stage.hot{background:var(--red-t);color:var(--red)}
+.wait{font-size:12.5px;white-space:nowrap}.wait b{font-weight:600}
+.wait.me b{color:var(--red)}
+.pay{font-size:12px;color:var(--slate);white-space:nowrap}
+.bar2{height:5px;background:var(--grey-t);border-radius:999px;margin-top:3px;width:70px;overflow:hidden}.bar2 i{display:block;height:100%;background:var(--green)}
+.next{font-size:12.5px;white-space:nowrap}.next .r{color:var(--red);font-weight:600}.next .a{color:var(--amber);font-weight:600}
+.miss{font-size:11px;font-weight:700;color:var(--amber);background:var(--amber-t);border-radius:999px;padding:2px 7px;white-space:nowrap}
+.why{font-size:12px;color:var(--slate);margin-top:2px;max-width:340px}
+.why .r{color:var(--red)}.why .a{color:var(--amber)}
+.chev{color:var(--slate-light);font-size:18px}
+.empty{padding:28px;text-align:center;color:var(--slate)}
+.removal td{font-size:12.5px}
+/* mobile cards */
+.mcards{display:none}
+.mc{padding:12px 14px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:14px 1fr auto;gap:4px 10px;cursor:pointer}
+.mc .t{font-weight:600}
+.mc .meta{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--slate)}
+@media (max-width:860px){
+  .desk{display:none}.mcards{display:block}
+  .search{margin-left:0;min-width:0;width:100%}
+}
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(16,24,40,.35);display:none;z-index:20;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
+.scrim.open{display:flex}
+.modal{background:#fff;border-radius:14px;width:560px;max-width:100%;box-shadow:0 20px 40px rgba(16,24,40,.2)}
+.modal h2{margin:0;font-size:17px;padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.mb{padding:14px 18px;display:flex;flex-direction:column;gap:12px}
+.mf{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--slate)}
+input.i,select.i{border:1px solid var(--line);border-radius:7px;padding:7px 10px;font:inherit;font-size:13px;color:var(--ink);font-weight:400}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;cursor:pointer}
+.opt.on{border-color:var(--orange);background:var(--orange-pale)}
+.opt .d{font-size:12px;color:var(--slate)}
+.warn{font-size:12.5px;border-radius:8px;padding:8px 10px;background:var(--amber-t);color:var(--amber)}
+.note{font-size:12px;color:var(--slate);background:var(--bg);border-radius:8px;padding:8px 10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;align-self:flex-start}
+.seg button{border:0;background:#fff;padding:7px 12px;font:inherit;font-size:13px;color:var(--slate);cursor:pointer}
+.seg button.on{background:var(--orange);color:#fff;font-weight:600}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="nav"><b>NWG Coaches Hub</b><span>Home</span><span>Club Profile ▾</span><span>Gymnastics ▾</span><span class="on">Competitions ▾</span><span>Operations ▾</span><span>People ▾</span><span>Settings</span></div>
+<div class="mock">
+  <b>MOCKUP — External Competition Entries (overview).</b>
+  <label>Viewing as <select id="selRole">
+    <option value="hog">Jamie Harrison — Head of Gymnastics (all clubs)</option>
+    <option value="rgm">RGM — Head Office (all clubs)</option>
+    <option value="coach">Amy Peacock — Coach, Leeds (own club only)</option>
+  </select></label>
+  <span>"Today" = Mon 9 Nov 2026. Sample data. Click a row → External Entry page (approved mockup).</span>
+</div>
+
+<div class="wrap">
+  <div class="head">
+    <div>
+      <h1>External Competition Entries</h1>
+      <div class="sub" id="subline"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+      <div class="crumb">Home / Competitions / <b>External Competition Entries</b></div>
+      <button class="btn primary" id="newBtn">+ Start an entry</button>
+    </div>
+  </div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="bar">
+    <div class="chips" id="clubWrap"><span class="lbl">Clubs</span><span id="clubChips" class="chips"></span></div>
+    <div class="chips"><span class="lbl">Stage</span><span id="stageChips" class="chips"></span></div>
+    <label class="toggle"><input type="checkbox" id="showFin"> Show finished</label>
+    <input class="search" id="q" placeholder="Search competitions…">
+  </div>
+
+  <div class="card">
+    <h3><span id="listTitle">Entries</span><small id="listCount"></small></h3>
+    <table class="desk">
+      <thead><tr><th></th><th>Competition</th><th>Club</th><th>Stage</th><th>Waiting on</th><th>Gymnasts paid</th><th>Next deadline</th><th></th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="mcards" id="mrows"></div>
+  </div>
+
+  <div class="card" id="removalCard">
+    <h3><span>Due for gymnast data removal</span><small>12 months after the competition · RGM / HOG</small></h3>
+    <table><tbody id="removalRows"></tbody></table>
+  </div>
+</div>
+
+<!-- Start an entry -->
+<div class="scrim" id="scrim">
+  <div class="modal" role="dialog" aria-label="Start an entry">
+    <h2>Start an entry <button class="btn sm" id="closeM">✕</button></h2>
+    <div class="mb">
+      <label class="f">Club
+        <select class="i" id="mClub"></select>
+      </label>
+      <div class="seg" id="mSeg"><button data-m="pick" class="on">Competition on the calendar</button><button data-m="new">New competition</button></div>
+
+      <div id="mPick">
+        <label class="f">Find the competition
+          <input class="i" placeholder="e.g. Yorkshire, Longridge…" value="Rugby">
+        </label>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
+          <div class="opt on"><input type="radio" checked><div><b>Rugby Classic Cup 2027</b><div class="d">Sat 13 Mar 2027 · Invitational · Coventry, Wolverhampton already entering</div></div></div>
+          <div class="opt"><input type="radio"><div><b>Rugby Rocks Invitational</b><div class="d">Sun 21 Mar 2027 · Invitational · no clubs yet</div></div></div>
+        </div>
+        <div class="note" style="margin-top:8px">Not listed? Switch to <b>New competition</b>. External competitions only — NWG-run competitions come from their own pages.</div>
+      </div>
+
+      <div id="mNew" class="hidden">
+        <label class="f">Competition name<input class="i" value="Yorkshire Opal, Crystal, Diamond"></label>
+        <div class="warn">⚠ <b>Yorkshire Opal, Crystal, Diamond</b> on Sat 5 Dec 2026 is already on the calendar. <a href="#" style="color:var(--amber)">Use that one</a> so clubs share one competition.</div>
+        <div class="grid2">
+          <label class="f">Type<select class="i"><option>Regional/National Competition</option><option>Invitational Competition</option></select></label>
+          <label class="f">Organiser<input class="i" value="Yorkshire Gymnastics"></label>
+          <label class="f">Start date<input class="i" type="date" value="2026-12-05"></label>
+          <label class="f">End date<input class="i" type="date" value="2026-12-05"></label>
+          <label class="f">Entry deadline<input class="i" type="date" value="2026-12-01"></label>
+          <label class="f">Organiser payment deadline<input class="i" type="date" value="2026-12-01"></label>
+        </div>
+        <label class="f">Venue<input class="i" value="Huddersfield Sports Centre"></label>
+        <div class="note">Only Head Office can edit or delete a competition once it's created. Deadlines can be updated by any coach.</div>
+      </div>
+
+      <div class="note">Creates a <b>draft</b> for your club. Nothing goes to the Head of Gymnastics until you request sign-off.</div>
+    </div>
+    <div class="mf"><button class="btn" id="cancelM">Cancel</button><button class="btn primary">Create draft entry</button></div>
+  </div>
+</div>
+
+<script>
+const SITES=["Burnley","Coventry","Leeds","Mansfield","Rotherham","Wirral","Wolverhampton"];
+const STAGES=[["draft","Draft"],["awaiting_signoff","Awaiting sign-off"],["collecting","Collecting payments"],["ready","Ready for PO"],["po_request_sent","PO requested"],["po_received","PO received"],["entered","Entered"],["completed","Completed"],["declined","Declined"],["withdrawn","Withdrawn"]];
+const SL=Object.fromEntries(STAGES);
+const FIN=["completed","declined","withdrawn"];
+const sev={red:3,amber:2,green:1,grey:0};
+// e: comp, date, type, club, stage, health, wait, paid/total, next {l,d,c}, missing, why[]
+const E=[
+ {c:"Yorkshire Opal, Crystal, Diamond",d:"Sat 5 Dec 2026",ty:"reg",club:"Leeds",st:"awaiting_signoff",h:"red",w:"HOG",p:[0,9],nx:{l:"PO due",d:"3 Nov",c:"r",t:"6 days overdue"},m:0,why:[["r","Sign-off outstanding — PO was due by 3 Nov"],["a","Late notice"]]},
+ {c:"Copper/Zinc Club Challenge",d:"Sat 14 Nov 2026",ty:"reg",club:"Rotherham",st:"collecting",h:"red",w:"Co-ordinator",p:[12,16],nx:{l:"Entry deadline",d:"24 Oct",c:"r",t:"passed"},m:1,why:[["r","4 of 16 gymnasts unpaid"],["r","Entry deadline passed — not entered"]]},
+ {c:"Mill Merry Open",d:"Sat 28 Nov 2026",ty:"inv",club:"Mansfield",st:"po_request_sent",h:"amber",w:"Finance",p:[25,25],nx:{l:"Entry deadline",d:"13 Nov",c:"a",t:"in 4 days"},m:0,why:[["a","PO requested 2 Nov — no PO number after 5 working days"]]},
+ {c:"Yorkshire Teams",d:"Sat 21 Nov 2026",ty:"reg",club:"Leeds",st:"entered",h:"amber",w:"RGM / HOG",p:[8,8],nx:{l:"Competition",d:"21 Nov",c:"",t:"in 12 days"},m:0,why:[["a","Judges: 0 of 1 approved"]]},
+ {c:"Copper/Zinc Club Challenge",d:"Sat 14 Nov 2026",ty:"reg",club:"Leeds",st:"po_received",h:"amber",w:"Co-ordinator",p:[11,11],nx:{l:"Competition",d:"14 Nov",c:"a",t:"in 5 days"},m:0,why:[["a","Not yet marked entered with organiser"]]},
+ {c:"West Midlands Regional Prep/Dev Grades",d:"Sat 30 Jan 2027",ty:"reg",club:"Coventry",st:"collecting",h:"green",w:"Co-ordinator",p:[12,14],nx:{l:"Collect by",d:"1 Dec",c:"",t:"in 22 days"},m:0,why:[]},
+ {c:"West Midlands Regional Prep/Dev Grades",d:"Sat 30 Jan 2027",ty:"reg",club:"Wolverhampton",st:"ready",h:"amber",w:"Co-ordinator",p:[10,10],nx:{l:"PO due",d:"1 Dec",c:"",t:"in 22 days"},m:0,why:[["a","Ready for PO — email Finance"]]},
+ {c:"Merseyside Winter Invitational",d:"Sat 12 Dec 2026",ty:"inv",club:"Wirral",st:"draft",h:"green",w:"Co-ordinator",p:[0,0],nx:{l:"Entry deadline",d:"8 Jan",c:"",t:"in 60 days"},m:3,why:[]},
+ {c:"Doncaster Floor and Vault",d:"Sat 7 Nov 2026",ty:"inv",club:"Leeds",st:"entered",h:"green",w:"Co-ordinator",p:[14,14],nx:{l:"Complete",d:"7 Nov",c:"a",t:"mark completed"},m:0,why:[["a","Competition finished — mark completed"]]},
+ {c:"Summit Grades Invitational",d:"Sat 13 Feb 2027",ty:"inv",club:"Coventry",st:"declined",h:"grey",w:"—",p:[0,6],nx:{l:"",d:"",c:"",t:""},m:0,why:[["","Declined 4 Nov: \"Clashes with Regional Grades\""]]},
+ {c:"Notts Open",d:"Sat 3 Oct 2026",ty:"inv",club:"Mansfield",st:"completed",h:"grey",w:"—",p:[18,18],nx:{l:"",d:"",c:"",t:""},m:0,why:[]},
+ {c:"Rugby Classic Cup",d:"Sat 12 Sep 2026",ty:"inv",club:"Coventry",st:"completed",h:"grey",w:"—",p:[9,9],nx:{l:"",d:"",c:"",t:""},m:0,why:[]},
+];
+const REMOVAL=[
+ {c:"Longridge GC Spring Invitational",d:"Sat 10 May 2025",club:"Burnley",n:12,due:"10 May 2026"},
+ {c:"Garstang Prep/Devel Grades",d:"Sun 8 Mar 2026",club:"Burnley",n:7,due:"8 Mar 2027",future:true},
+];
+let role="hog";
+const state={clubs:new Set(SITES),stage:null,showFin:false,q:"",tile:null};
+const own="Leeds";
+function vis(){return E.filter(e=>role!=="coach"||e.club===own)}
+function filtered(){
+  let r=vis();
+  if(role!=="coach")r=r.filter(e=>state.clubs.has(e.club));
+  if(!state.showFin&&!state.stage)r=r.filter(e=>!FIN.includes(e.st));
+  if(state.stage)r=r.filter(e=>e.st===state.stage);
+  if(state.q)r=r.filter(e=>e.c.toLowerCase().includes(state.q.toLowerCase()));
+  if(state.tile==="signoff")r=r.filter(e=>e.st==="awaiting_signoff");
+  if(state.tile==="red")r=r.filter(e=>e.h==="red");
+  if(state.tile==="amber")r=r.filter(e=>e.h==="amber");
+  if(state.tile==="missing")r=r.filter(e=>e.m>0);
+  if(state.tile==="judges")r=r.filter(e=>e.w==="RGM / HOG");
+  return r.sort((a,b)=>sev[b.h]-sev[a.h]||(a.st==="awaiting_signoff"?-1:0)-(b.st==="awaiting_signoff"?-1:0));
+}
+function tiles(){
+  const v=vis().filter(e=>!FIN.includes(e.st));
+  const t=[];
+  if(role==="hog")t.push(["signoff","Awaiting my sign-off",v.filter(e=>e.st==="awaiting_signoff").length,"red hot"]);
+  t.push(["red","Overdue",v.filter(e=>e.h==="red").length,"red"]);
+  t.push(["amber","Due soon",v.filter(e=>e.h==="amber").length,"amber"]);
+  t.push(["missing","Missing info",v.filter(e=>e.m>0).length,"amber"]);
+  if(role!=="coach")t.push(["judges","Judges to approve",v.filter(e=>e.w==="RGM / HOG").length,""]);
+  tiles_el.innerHTML=t.map(([k,l,n,c])=>`<button class="tile ${c} ${state.tile===k?"on":""}" data-k="${k}"><div class="n">${n}</div><div class="l">${l}</div></button>`).join("");
+}
+const tiles_el=document.getElementById("tiles");
+tiles_el.onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;state.tile=state.tile===b.dataset.k?null:b.dataset.k;render()};
+function chips(){
+  document.getElementById("clubWrap").classList.toggle("hidden",role==="coach");
+  const all=state.clubs.size===SITES.length;
+  clubChips.innerHTML=`<button class="chip ${all?"on":""}" data-s="*">All</button>`+SITES.map(s=>`<button class="chip ${!all&&state.clubs.has(s)?"on":""}" data-s="${s}">${s}</button>`).join("");
+  const sts=[["*","All open"],["awaiting_signoff","Awaiting sign-off"],["collecting","Collecting"],["ready","Ready for PO"],["po_request_sent","PO requested"],["entered","Entered"],["draft","Draft"]];
+  stageChips.innerHTML=sts.map(([k,l])=>`<button class="chip ${(k==="*"&&!state.stage)||state.stage===k?"on":""}" data-st="${k}">${l}</button>`).join("");
+}
+clubChips.onclick=e=>{const c=e.target.closest("[data-s]");if(!c)return;const s=c.dataset.s;
+  if(s==="*")state.clubs=new Set(SITES);else if(state.clubs.size===SITES.length)state.clubs=new Set([s]);else{state.clubs.has(s)?state.clubs.delete(s):state.clubs.add(s);if(!state.clubs.size)state.clubs=new Set(SITES)}render()};
+stageChips.onclick=e=>{const c=e.target.closest("[data-st]");if(!c)return;state.stage=c.dataset.st==="*"?null:c.dataset.st;render()};
+showFin.onchange=()=>{state.showFin=showFin.checked;render()};
+q.oninput=()=>{state.q=q.value;render()};
+function waitCell(e){const me=(role==="hog"&&(e.w==="HOG"||e.w==="RGM / HOG"))||(role==="rgm"&&e.w==="RGM / HOG")||(role==="coach"&&e.w==="Co-ordinator");return `<span class="wait ${me&&e.w!=="—"?"me":""}">${e.w==="—"?"—":`<b>${me?"You":e.w}</b>`}</span>`}
+function payCell(e){if(!e.p[1])return `<span class="pay">—</span>`;const pct=Math.round(e.p[0]/e.p[1]*100);return `<div class="pay">${e.p[0]} / ${e.p[1]}<div class="bar2"><i style="width:${pct}%"></i></div></div>`}
+function nextCell(e){return e.nx.l?`<div class="next">${e.nx.l} <b>${e.nx.d}</b><div class="${e.nx.c}" style="font-size:11.5px">${e.nx.t}</div></div>`:"—"}
+function render(){
+  subline.textContent=role==="coach"?"Your club's entries to external competitions. Most urgent first.":"Every club's entries to external competitions. Most urgent first.";
+  tiles();chips();
+  const r=filtered();
+  listTitle.textContent=state.tile?({signoff:"Awaiting your sign-off",red:"Overdue",amber:"Due soon",missing:"Missing info",judges:"Judges to approve"})[state.tile]:"Entries";
+  listCount.textContent=r.length+" entr"+(r.length===1?"y":"ies")+(state.showFin?"":" · finished hidden");
+  rows.innerHTML=r.length?r.map(e=>`<tr class="row ${FIN.includes(e.st)?"fin":""}" onclick="go()">
+    <td><span class="dot ${e.h}" title="${e.h}"></span></td>
+    <td class="comp"><b>${e.c}</b><span>${e.d} · ${e.ty==="reg"?"Regional/National":"Invitational"}</span>${e.why.length?`<div class="why">${e.why.map(([c,t])=>`<span class="${c}">${t}</span>`).join(" · ")}</div>`:""}</td>
+    <td><span class="club">${e.club}</span></td>
+    <td><span class="stage ${e.st==="awaiting_signoff"?"hot":""}">${SL[e.st]}</span></td>
+    <td>${waitCell(e)}</td><td>${payCell(e)}</td><td>${nextCell(e)}</td>
+    <td>${e.m?`<span class="miss">⚠ ${e.m} missing</span>`:""}</td><td class="chev">›</td></tr>`).join(""):`<tr><td colspan="9" class="empty">Nothing here 🎉</td></tr>`;
+  mrows.innerHTML=r.length?r.map(e=>`<div class="mc" onclick="go()"><span class="dot ${e.h}" style="margin-top:5px"></span><div class="t">${e.c}<div style="font-size:12px;color:var(--slate);font-weight:400">${e.d}</div></div><span class="chev">›</span>
+    <div class="meta"><span class="club">${e.club}</span><span class="stage ${e.st==="awaiting_signoff"?"hot":""}">${SL[e.st]}</span>${waitCell(e)}${e.p[1]?`<span>${e.p[0]}/${e.p[1]} paid</span>`:""}${e.m?`<span class="miss">⚠ ${e.m}</span>`:""}</div>
+    ${e.why.length?`<div class="why" style="grid-column:2/4">${e.why.map(([c,t])=>`<span class="${c}">${t}</span>`).join(" · ")}</div>`:""}</div>`).join(""):`<div class="empty">Nothing here 🎉</div>`;
+  removalCard.classList.toggle("hidden",role==="coach");
+  removalRows.innerHTML=REMOVAL.map(x=>`<tr class="removal"><td><b>${x.c}</b><div style="color:var(--slate);font-size:12px">${x.d} · ${x.n} gymnasts</div></td><td><span class="club">${x.club}</span></td>
+    <td>${x.future?`<span style="color:var(--slate)">Due ${x.due}</span>`:`<span style="color:var(--red);font-weight:600">Due since ${x.due}</span>`}</td>
+    <td style="text-align:right">${x.future?"":`<button class="btn sm" onclick="event.stopPropagation();alert0()">Remove gymnast details</button>`}</td></tr>`).join("");
+}
+function go(){toast("Opens the External Entry page (approved mockup)")}
+function alert0(){toast("Confirm dialog → blanks names, DOBs and notes; keeps payment records")}
+function toast(t){let el=document.getElementById("toast");if(!el){el=document.createElement("div");el.id="toast";el.style.cssText="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1F2933;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;z-index:30";document.body.appendChild(el)}el.textContent=t;el.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.opacity=0,1800)}
+selRole.onchange=()=>{role=selRole.value;state.tile=null;state.clubs=new Set(SITES);render()};
+// modal
+newBtn.onclick=()=>{mClub.innerHTML=(role==="coach"?[own]:SITES).map(s=>`<option>${s}</option>`).join("");mClub.disabled=role==="coach";scrim.classList.add("open")};
+closeM.onclick=cancelM.onclick=()=>scrim.classList.remove("open");
+scrim.onclick=e=>{if(e.target===scrim)scrim.classList.remove("open")};
+mSeg.onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;mSeg.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));mPick.classList.toggle("hidden",b.dataset.m!=="pick");mNew.classList.toggle("hidden",b.dataset.m!=="new")};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")scrim.classList.remove("open")});
+render();
+</script>
+</body>
+</html>
