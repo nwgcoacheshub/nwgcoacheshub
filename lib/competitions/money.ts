@@ -87,3 +87,19 @@ export function gbp(pence: number): string {
   const pounds = Math.floor(abs / 100).toLocaleString("en-GB");
   return `${sign}£${pounds}.${String(abs % 100).padStart(2, "0")}`;
 }
+
+/**
+ * A typed pounds amount ("24", "24.5", "£24.50") → pence, or null if it isn't
+ * a non-negative amount with at most 2 decimal places.
+ */
+export function parsePoundsToPence(input: string): number | null {
+  const s = input.trim().replace(/^£/, "");
+  if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
+  const [whole, frac = ""] = s.split(".");
+  return Number(whole) * 100 + Number(frac.padEnd(2, "0"));
+}
+
+/** 2880 → "28.80": a numeric(8,2) value to send, or to prefill an input. */
+export function penceToPounds(pence: number): string {
+  return `${Math.floor(pence / 100)}.${String(pence % 100).padStart(2, "0")}`;
+}

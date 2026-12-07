@@ -19,7 +19,7 @@ import {
   workingDaysAfter,
   type HealthLevel,
 } from "@/lib/competitions/health";
-import { entryTotals, gbp, parentPricePence } from "@/lib/competitions/money";
+import { entryTotals, gbp, parentPricePence, parsePoundsToPence, penceToPounds } from "@/lib/competitions/money";
 
 type Gymnast = EntryFacts["gymnasts"][number];
 
@@ -349,6 +349,13 @@ check(
   ),
   { expectedPence: 2880 + 500 + 2880, collectedPence: 2780, creditUsedPence: 600, organiserFeesPence: 4800, netPence: 6260 - 4800 }
 );
+
+check("Parse: \"24\" → 2400", parsePoundsToPence("24"), 2400);
+check("Parse: \"£22.8\" → 2280", parsePoundsToPence("£22.8"), 2280);
+check("Parse: \"19.99\" → 1999", parsePoundsToPence("19.99"), 1999);
+check("Parse: rejects \"-5\", \"1.234\", \"\"", [parsePoundsToPence("-5"), parsePoundsToPence("1.234"), parsePoundsToPence("")], [null, null, null]);
+check("penceToPounds(2880)", penceToPounds(2880), "28.80");
+check("penceToPounds(5)", penceToPounds(5), "0.05");
 
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);
