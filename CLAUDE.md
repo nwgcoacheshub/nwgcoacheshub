@@ -393,6 +393,19 @@ Errors: `42501` not allowed, `P0002` not found, `55000` wrong stage / preconditi
 | `comp_entry_undo_po_request` | `edit_comp_entries` at site | po_request_sent → collecting |
 | `comp_entry_undo_entered` | `edit_comp_entries` at site | entered → po_received |
 | `comp_entry_undo_organiser_paid` | `edit_comp_entries` at site | clears organiser paid at po_received / entered |
+| `comp_start_external_entry(p_site_id, …)` (0036) | `edit_comp_entries` at `p_site_id` | creates the entry → draft; returns its id |
+
+- **Starting an entry (0036).** `comp_start_external_entry` is the only way the app starts an
+  entry. Arguments: `p_site_id`, then either `p_event_id` (an existing external event) or the
+  new-event fields `p_title`, `p_event_type` (Invitational / Regional/National only),
+  `p_start_date`, `p_end_date`, optional `p_venue`, `p_organiser`, never both; optional
+  `p_entry_deadline`, `p_payment_deadline` either way. In one transaction it inserts the event
+  (if new, `source 'external'`), attaches the site (unless attached), adds
+  `comp_external_details` (only if none exists and a deadline was given) and the draft entry.
+  It is **SECURITY INVOKER**: every insert runs as the caller under the 0031/0032 RLS, the 0033
+  guard and the 0035 logger, so it adds no privilege, and its log rows share one `tx_id`.
+  Errors: `42501` deactivated / not your site, `22023` no club or bad input, `P0002` event not
+  found, `55000` event not external or the club already has an entry.
 
 - **Price confirmation clears itself** when a fee level or extra is added, removed or
   repriced, or `uplift_pct` changes.
