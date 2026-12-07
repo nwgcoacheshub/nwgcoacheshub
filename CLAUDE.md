@@ -67,9 +67,11 @@ dropdown open at a time; closes on outside click or Escape:
   Resources, Coaching Guides (the latter two currently inert/disabled placeholders — no
   sub-route exists yet)
 - **Competitions** — Competition Calendar, External Competition Entries, Club Competitions,
-  NWG Competitions, Judging Platform (all five currently inert/disabled placeholders;
-  Competition Calendar's page exists at `/competitions/calendar` and is switched on in
-  Phase 4a, the other four have no sub-route yet). No capability gate: shown to every
+  NWG Competitions, Judging Platform (all five currently inert/disabled placeholders). The
+  first two have pages, `/competitions/calendar` and `/competitions/external-entries`,
+  reached by typed URL while testing. **Both nav items are switched on at go-live, after
+  the `[TEST SEED]` data clean-up** (plan §11), since the seed would otherwise be visible to
+  every coach. The other three have no sub-route yet. No capability gate: shown to every
   active user.
 - **Operations** — Rota (existing `/rota` route, fully functional) and Site SOPs (stub
   route `/operations/site-sops`)
@@ -455,6 +457,29 @@ Since migration 0035.
   `detail = {"gymnasts": N}`. Errors as 0033 (`42501`, `P0002`, `55000`). The app shows
   "Gymnast 1, 2…" afterwards (`created_at` order) and computes "due for removal"
   (`end_date` + 12 months); neither is stored.
+
+### External Entries UI
+Since Phase 4a. Plan: `docs/investigations/competitions-phase4-plan.md` (§13 Decisions).
+
+- **Health lives in one file.** Health, waiting on, missing info, next deadline and "Ready
+  for PO" come only from `lib/competitions/health.ts`, and its thresholds only from that
+  file's constants. `npm run check:health` (`scripts/check-comp-health.ts`, via `tsx`) must
+  pass after any change to it or to `lib/competitions/money.ts` (integer-pence maths).
+- **"Today"** is the London date, worked out on the server and passed in; the browser
+  never decides it.
+- **Loading.** `lib/competitions/loadEntries.ts` (server) loads lists in one embedded
+  request; `lib/competitions/entries.ts` turns a row into `EntryFacts`. List loads never
+  select gymnast names, DOBs or notes.
+- **Errors.** Every write's error goes through `compErrorMessage()`
+  (`lib/competitions/errors.ts`); RPC and guard messages are shown as written.
+- **"Waiting on: You"** only when the next action is the viewer's (`isWaitingOnViewer`):
+  sign-off with `sign_off_competitions`; confirming prices with `confirm_comp_pricing` at the
+  site, from awaiting_signoff on; a pending judge with `approve_judges`; Co-ordinator steps
+  only at the viewer's own site (`ownSiteId`, never for Head Office). Everyone else sees the
+  role label. Same rules as the dashboard card (plan §10).
+- **Start an entry** calls `comp_start_external_entry` (0036) once; there is no
+  client-sequenced fallback.
+- `/competitions/external-entries/[entryId]` is a header-only stub until 4b-i.
 
 ### Seed row (include in the initial migration)
 Historical: this is what 0001 inserted. `role` was dropped in 0028, so it no longer runs as
