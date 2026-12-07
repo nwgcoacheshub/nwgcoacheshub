@@ -17,7 +17,7 @@ seed would be visible to every coach. Open the pages by typed URL:
 npm run check:health
 ```
 
-Expect `97 passed, 0 failed`. It covers every health rule (H1–H9) at the day before, on and
+Expect `116 passed, 0 failed`. It covers every health rule (H1–H9) at the day before, on and
 after each boundary, the late-notice cap (Q2b), working days, Ready for PO, waiting on,
 missing info, next deadline, the 29 Feb removal date and the uplift rounding.
 
@@ -232,6 +232,11 @@ where e.notes like '[TEST SEED]%';
 ```
 
 ## 2. Expected overview (Head of Gymnastics, all clubs, default view)
+
+> **Note (live run, 2026-12-07).** The seed was run with "Notts Open" (Mansfield, completed)
+> in place of "Halloween Open", and "Yorkshire Regional Preparation Grades" (Rotherham,
+> declined) in place of "Aspire Mock Grades", because those two events are not in the live
+> test seed. Read those two names accordingly in the rows, finished list and removal card below.
 
 Default view = open entries only ("finished hidden"). Sorted red first, then amber, then
 green; awaiting sign-off first within a colour; then by competition date; then by club. The
