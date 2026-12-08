@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { rowActionClass } from "@/components/formStyles";
+import { primaryButtonClass, rowActionClass } from "@/components/formStyles";
 import type { StaffRole, Transport } from "@/lib/competitions/loadEntryDetail";
 import {
   cardBodyClass,
@@ -13,7 +13,7 @@ import {
   sectionLabelClass,
 } from "./styles";
 import StaffPicker, { TRANSPORT_LABELS, type Candidate } from "./StaffPicker";
-import { rowsResult, useEntryWrite } from "./useEntryWrite";
+import { rowsResult, rpcResult, useEntryWrite } from "./useEntryWrite";
 
 export type StaffCardRow = {
   id: string;
@@ -38,8 +38,9 @@ function initials(name: string): string {
 
 /**
  * Coaches and judges (plan §5 StaffCard, §7). Add, remove, transport and
- * judges required are direct writes. Judge approval is shown read-only here:
- * approving is a stage action (comp_entry_approve_judge, 4b-ii).
+ * judges required are direct writes. Approve calls comp_entry_approve_judge
+ * (0033), shown to approve_judges holders on a pending judge of an open
+ * entry. Self-approval is allowed.
  */
 export default function StaffCard({
   entryId,
@@ -47,6 +48,7 @@ export default function StaffCard({
   judgesRequired,
   canEdit,
   canApproveJudges,
+  isOpen,
   siteName,
 }: {
   entryId: string;
@@ -54,6 +56,8 @@ export default function StaffCard({
   judgesRequired: number;
   canEdit: boolean;
   canApproveJudges: boolean;
+  /** Not completed, declined or withdrawn: judges can still be approved. */
+  isOpen: boolean;
   /** The entry's club: its people are listed first in the picker. */
   siteName: string;
 }) {
@@ -120,6 +124,12 @@ export default function StaffCard({
     );
   }
 
+  async function approve(row: StaffCardRow) {
+    await run(async (sb) =>
+      rpcResult(await sb.rpc("comp_entry_approve_judge", { p_staff_id: row.id }), "approve the judge")
+    );
+  }
+
   function person(row: StaffCardRow) {
     const c = byId.get(row.profileId);
     const inactive = candidates !== null && !c;
@@ -164,9 +174,16 @@ export default function StaffCard({
               Approved{row.approvedLine ? ` · ${row.approvedLine}` : ""}
             </span>
           ) : (
-            <span className="rounded-full bg-[#FCF3DD] px-2 py-0.5 text-[10.5px] font-bold text-[#B07C0C]">
-              Pending approval
-            </span>
+            <>
+              <span className="rounded-full bg-[#FCF3DD] px-2 py-0.5 text-[10.5px] font-bold text-[#B07C0C]">
+                Pending approval
+              </span>
+              {canApproveJudges && isOpen && (
+                <button type="button" onClick={() => approve(row)} disabled={busy} className={primaryButtonClass}>
+                  Approve
+                </button>
+              )}
+            </>
           ))}
         {canEdit && (
           <button type="button" onClick={() => remove(row)} disabled={busy} className={rowActionClass}>

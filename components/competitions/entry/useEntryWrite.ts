@@ -25,6 +25,14 @@ export function insertResult(res: Pick<Result, "error">, context = "save"): stri
 }
 
 /**
+ * An entry action's message (a 0033/0035 RPC): the mapped error, which for
+ * the RPCs' own codes is their message word for word, or null when it ran.
+ */
+export function rpcResult(res: Pick<Result, "error">, context = "save"): string | null {
+  return res.error ? compErrorMessage(res.error, context) : null;
+}
+
+/**
  * One section's writes on the entry page (plan §5 write pattern): the browser
  * client, a busy flag, the section's inline error, and a refresh after every
  * write, failed or not, so a stale page picks up what the guard saw. Every

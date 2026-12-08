@@ -44,7 +44,7 @@ const ENTRY_DETAIL_SELECT = `
   declined_by, declined_at, decline_note, pricing_confirmed_by, pricing_confirmed_at,
   po_requested_by, po_requested_at, po_received_by, po_received_at,
   entered_by, entered_at, organiser_paid_by, organiser_paid_at,
-  completed_by, completed_at, withdrawn_by, withdrawn_at, data_removed_by, data_removed_at,
+  completed_by, completed_at, withdrawn_by, withdrawn_at, withdrawal_note, data_removed_by, data_removed_at,
   comp_events!inner ( id, title, event_type, start_date, end_date, venue, organiser, source,
                       comp_external_details ( entry_deadline, organiser_payment_deadline ) )
 `;
@@ -54,6 +54,7 @@ type EntryDetailRow = Omit<
   "comp_entry_fee_levels" | "comp_entry_gymnasts" | "comp_entry_staff" | "comp_events"
 > & {
   notes: string | null;
+  withdrawal_note: string | null;
   created_by: string | null;
   comp_events: EntryListRow["comp_events"] & { source: string };
 } & { [K in `${Exclude<WhoKey, "created">}_by`]: string | null } & {
@@ -104,6 +105,7 @@ export type EntryDetail = {
   /** A comp_external_details row exists (update it) or not (insert one). */
   detailsExist: boolean;
   notes: string | null;
+  withdrawalNote: string | null;
   upliftPct: number;
   judgesRequired: number;
   poNumber: string | null;
@@ -263,6 +265,7 @@ export async function loadEntryDetail(
       eventType: row.comp_events.event_type,
       detailsExist,
       notes: row.notes,
+      withdrawalNote: row.withdrawal_note,
       upliftPct: Number(row.uplift_pct),
       judgesRequired: row.judges_required,
       poNumber: row.po_number,

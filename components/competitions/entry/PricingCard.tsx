@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { gbp, parentPricePence, parsePoundsToPence, penceToPounds } from "@/lib/competitions/money";
-import { inputClass, rowActionClass } from "@/components/formStyles";
+import { inputClass, primaryButtonClass, rowActionClass } from "@/components/formStyles";
 import type { DetailExtra, DetailFeeLevel } from "@/lib/competitions/loadEntryDetail";
 import {
   cardBodyClass,
@@ -15,7 +15,7 @@ import {
   tdClass,
   thClass,
 } from "./styles";
-import { insertResult, rowsResult, useEntryWrite } from "./useEntryWrite";
+import { insertResult, rowsResult, rpcResult, useEntryWrite } from "./useEntryWrite";
 
 type Kind = "fee" | "extra";
 
@@ -34,7 +34,9 @@ const smallInput = inputClass.replace("w-full ", "");
  * Fee levels, extras and the uplift (plan §5 PricingCard). Adding, removing
  * or repricing a level or extra, or changing the uplift, clears the price
  * confirmation in the database (0033); the page refreshes to show it.
- * Confirming prices is a stage action (4b-ii), so it isn't offered here.
+ * Confirm parent prices calls comp_entry_confirm_pricing, for
+ * confirm_comp_pricing holders at the entry's site. From the PO request on,
+ * fee levels, extras (0033) and the uplift (0037) are locked.
  */
 export default function PricingCard({
   entryId,
@@ -46,6 +48,8 @@ export default function PricingCard({
   locked,
   pricingConfirmed,
   confirmedLine,
+  canConfirmPrices,
+  isOpen,
 }: {
   entryId: string;
   feeLevels: DetailFeeLevel[];
@@ -54,11 +58,15 @@ export default function PricingCard({
   /** Per fee level / extra id: active gymnasts using it, and whether any gymnast (withdrawn too) does. */
   usage: Record<string, { active: number; any: boolean }>;
   canEdit: boolean;
-  /** po_request_sent onward: the 0033 lock on adding, removing and repricing. */
+  /** po_request_sent onward: the 0033 lock on adding, removing and repricing, and the 0037 uplift lock. */
   locked: boolean;
   pricingConfirmed: boolean;
   /** "Jamie Harrison · 6 Nov 2026", when confirmed. */
   confirmedLine: string | null;
+  /** confirm_comp_pricing at the entry's site. */
+  canConfirmPrices: boolean;
+  /** Not completed, declined or withdrawn. */
+  isOpen: boolean;
 }) {
   const { run, busy, error, setError } = useEntryWrite();
   const [uplift, setUplift] = useState(String(upliftPct));
@@ -87,6 +95,12 @@ export default function PricingCard({
           .select("id"),
         "save the uplift"
       )
+    );
+  }
+
+  async function confirmPrices() {
+    await run(async (supabase) =>
+      rpcResult(await supabase.rpc("comp_entry_confirm_pricing", { p_entry_id: entryId }), "confirm parent prices")
     );
   }
 
@@ -318,14 +332,15 @@ export default function PricingCard({
                 id="pricing-uplift"
                 value={uplift}
                 inputMode="decimal"
+                disabled={locked}
                 onChange={(e) => setUplift(e.target.value)}
-                className={`${smallInput} max-w-[80px] text-right`}
+                className={`${smallInput} max-w-[80px] text-right disabled:bg-background disabled:text-slate`}
               />
               <span className="text-slate">%</span>
               <button
                 type="button"
                 onClick={saveUplift}
-                disabled={busy || Number(uplift) === upliftPct}
+                disabled={busy || locked || Number(uplift) === upliftPct}
                 className={rowActionClass}
               >
                 Save uplift
@@ -333,8 +348,8 @@ export default function PricingCard({
             </div>
             {locked && (
               <div className={lockClass}>
-                🔒 Fee levels and extras are locked once the PO request is sent — undo the PO request to change them.
-                Names can still be corrected.
+                🔒 Fee levels, extras and the uplift are locked once the PO request is sent — undo the PO request to
+                change them. Names can still be corrected.
               </div>
             )}
           </>
@@ -344,10 +359,25 @@ export default function PricingCard({
 
         {pricingConfirmed ? (
           <div className={okClass}>✓ Parent prices confirmed{confirmedLine ? ` by ${confirmedLine}` : ""}</div>
+        ) : !isOpen ? (
+          <div className={lockClass}>Parent prices weren&apos;t confirmed.</div>
+        ) : canConfirmPrices ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={confirmPrices}
+              disabled={busy || feeLevels.length === 0}
+              className={primaryButtonClass}
+            >
+              Confirm parent prices
+            </button>
+            <span className="text-xs text-slate-light">
+              {feeLevels.length === 0 ? "Add a fee level first" : "Confirm before telling parents the price"}
+            </span>
+          </div>
         ) : (
           <div className={lockClass}>
-            Parent prices aren&apos;t confirmed yet. The Club Head Coach or Head of Gymnastics confirms them before
-            parents are told.
+            🔒 Parent prices must be confirmed by the Club Head Coach or Head of Gymnastics before you tell parents.
           </div>
         )}
       </div>

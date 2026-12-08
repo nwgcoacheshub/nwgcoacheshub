@@ -10,6 +10,7 @@ import { filterChipClass, primaryButtonClass } from "@/components/formStyles";
 import HealthDot from "./HealthDot";
 import StagePill from "./StagePill";
 import StartEntryModal, { type StartEntryProps } from "./StartEntryModal";
+import RemovalCard, { type OverviewRemovalRow } from "./RemovalCard";
 
 /** One entry, fully derived on the server (health.ts). The client only filters. */
 export type OverviewRow = {
@@ -39,15 +40,7 @@ export type OverviewRow = {
   judgePending: boolean;
 };
 
-export type OverviewRemovalRow = {
-  entryId: string;
-  siteName: string;
-  title: string;
-  dateLabel: string;
-  gymnasts: number;
-  dueLabel: string;
-  due: boolean;
-};
+export type { OverviewRemovalRow };
 
 type Tile = "signoff" | "red" | "amber" | "missing" | "judges";
 
@@ -400,44 +393,7 @@ export default function EntriesOverview({
         )}
       </div>
 
-      {removal && (
-        <div className={cardClass}>
-          <h3 className={cardHeadClass}>
-            <span>Due for gymnast data removal</span>
-            <small className="text-xs font-normal text-slate">12 months after the competition · RGM / HOG</small>
-          </h3>
-          {removal.length === 0 ? (
-            <div className="p-5 text-center text-[13px] text-slate">Nothing due for removal.</div>
-          ) : (
-            <table className="w-full border-collapse text-[12.5px]">
-              <tbody>
-                {removal.map((x) => (
-                  <tr key={x.entryId}>
-                    <td className="border-b border-line p-2.5">
-                      <Link href={entryHref(x.entryId)} className="font-bold text-ink">
-                        {x.title}
-                      </Link>
-                      <div className="text-xs text-slate">
-                        {x.dateLabel} · {x.gymnasts} gymnast{x.gymnasts === 1 ? "" : "s"}
-                      </div>
-                    </td>
-                    <td className="border-b border-line p-2.5">
-                      <span className={clubPillClass}>{x.siteName}</span>
-                    </td>
-                    <td className="border-b border-line p-2.5">
-                      {x.due ? (
-                        <span className="font-semibold text-[#a02a1c]">Due since {x.dueLabel}</span>
-                      ) : (
-                        <span className="text-slate">Due {x.dueLabel}</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
-      )}
+      {removal && <RemovalCard rows={removal} />}
 
       {starting && <StartEntryModal {...start} today={today} onClose={() => setStarting(false)} />}
     </>

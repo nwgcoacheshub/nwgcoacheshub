@@ -8,6 +8,17 @@ export const cardHeadClass =
 export const cardSubClass = "text-xs font-normal text-slate";
 export const cardBodyClass = "px-4 py-3";
 
+/** The next-step card: orange to act, red while waiting on sign-off, plain once finished (mockup .next). */
+export const nextCardClass = {
+  act: "mb-3.5 overflow-hidden rounded-card border-2 border-orange bg-card shadow-card",
+  wait: "mb-3.5 overflow-hidden rounded-card border-2 border-[#a02a1c] bg-card shadow-card",
+  done: "mb-3.5 overflow-hidden rounded-card border-2 border-line bg-card shadow-card",
+} as const;
+
+/** A standard secondary button in the error red: Decline, Withdraw entry, Delete draft. */
+export const dangerButtonClass =
+  "rounded-lg border border-line bg-white px-3.5 py-2 text-[13px] font-bold text-[#a02a1c] hover:bg-background disabled:cursor-not-allowed disabled:opacity-60";
+
 /** 🔒 explanation under a disabled control. */
 export const lockClass = "rounded-lg bg-background px-2.5 py-[7px] text-xs text-slate";
 export const errorClass =

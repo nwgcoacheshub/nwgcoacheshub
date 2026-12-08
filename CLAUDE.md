@@ -325,9 +325,10 @@ the Competition Calendar reads.
 ### Competition entries data model
 Since migration 0032. External Competition Entries: one club entry per (external event,
 site). Status RPCs and the guard trigger are 0033 (plus the gymnast delete lock, 0034);
-the activity log and data removal are 0035. **No app code uses these tables until 0035 is
-applied**, and until 0033 the gated
-columns below are directly writable by `edit_comp_entries` holders.
+the activity log and data removal are 0035. **The External Entries pages
+(`/competitions/external-entries` and `/[entryId]`) read and write these tables**, through RLS
+and the 0033/0035/0036 RPCs (see "External Entries UI"). The gated columns below can only be
+changed through those RPCs.
 
 - **`comp_external_details`** — `event_id` PK → `comp_events` ON DELETE CASCADE;
   `entry_deadline`, `organiser_payment_deadline` (`date`), shared by every club.
