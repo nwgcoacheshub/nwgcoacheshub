@@ -36,6 +36,11 @@ export type CompEvent = {
   organiser: string | null;
   link: string | null;
   notes: string | null;
+  /** Which Competitions page created it (0031). Only 'external' events take entries. */
+  source: "external" | "club" | "nwg";
+  /** comp_external_details (0032), readable by every active user. */
+  entryDeadline: string | null;
+  paymentDeadline: string | null;
   /** NWG All Competition: every site attends, derived from the type. */
   allSites: boolean;
   /** Attending active sites (empty when allSites). */

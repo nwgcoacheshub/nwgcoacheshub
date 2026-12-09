@@ -126,7 +126,8 @@ title + subtitle) and rows (name + status pill, href="#"):
   if a gymnast is hurt (Published)
 - Status pill colours: Published = green, Draft = amber, Not written = grey
 
-**Sidebar, in this exact order — What's New, then Quick Links, then My Compliance:**
+**Sidebar, in this exact order — Competitions needing action (only when non-empty), then What's New, then Quick Links, then My Compliance:**
+- Competitions needing action: live data (Phase 4c, plan §10), components/dashboard/CompetitionsActionCard.tsx. Rendered only when the viewer has at least one item; items come from capabilities, never job titles.
 - What's New: 3 items, coloured dot + title + meta — "New theme starts w/c 10 Aug:
   Jungle Adventure" (Programme · 2 days ago), "Updated trampoline safety SOP — please
   read" (Policy · 4 days ago), "Mentor Programme — round 3 sign-ups open" (Development ·
@@ -319,8 +320,10 @@ the Competition Calendar reads.
   attach or detach their own site on external events only. `manage_comp_events` holders may
   create (still as themselves), edit and delete any event, and attach or detach any site on
   any event.
-- **Page.** `/competitions/calendar` (Season grid + List) reads these tables; it is
-  read-only in Phase 3b (no inserts, updates or deletes from the page).
+- **Page.** `/competitions/calendar` (Season grid + List) reads these tables and, since
+  Phase 4c, the viewer's external entries (RLS-scoped, no gymnast data): health dots, deadline
+  markers, a club-entries panel and links to each entry. It still writes nothing itself;
+  "Start an entry" links to `/competitions/external-entries?start={eventId}`.
 
 ### Competition entries data model
 Since migration 0032. External Competition Entries: one club entry per (external event,

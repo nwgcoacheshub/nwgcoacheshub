@@ -9,7 +9,7 @@ import { healthSeverity, type DisplayStage, type HealthLevel } from "@/lib/compe
 import { filterChipClass, primaryButtonClass } from "@/components/formStyles";
 import HealthDot from "./HealthDot";
 import StagePill from "./StagePill";
-import StartEntryModal, { type StartEntryProps } from "./StartEntryModal";
+import StartEntryModal, { type PickEvent, type StartEntryProps } from "./StartEntryModal";
 import RemovalCard, { type OverviewRemovalRow } from "./RemovalCard";
 
 /** One entry, fully derived on the server (health.ts). The client only filters. */
@@ -42,7 +42,7 @@ export type OverviewRow = {
 
 export type { OverviewRemovalRow };
 
-type Tile = "signoff" | "red" | "amber" | "missing" | "judges";
+export type Tile = "signoff" | "red" | "amber" | "missing" | "judges";
 
 const TILE_TITLES: Record<Tile, string> = {
   signoff: "Awaiting your sign-off",
@@ -86,6 +86,9 @@ export default function EntriesOverview({
   canApproveJudges,
   removal,
   finishedAll,
+  initialTile,
+  startEvent,
+  linkedIn,
   start,
   subline,
 }: {
@@ -102,7 +105,13 @@ export default function EntriesOverview({
   removal: OverviewRemovalRow[] | null;
   /** Loaded with ?finished=all (no 6-month limit on finished entries). */
   finishedAll: boolean;
-  start: Omit<StartEntryProps, "onClose" | "today">;
+  /** ?tile=, already checked against what the viewer can see. */
+  initialTile: Tile | null;
+  /** ?start=: open Start an entry with this competition picked. */
+  startEvent: PickEvent | null;
+  /** The URL had ?tile= or ?start=; cleared on the first change. */
+  linkedIn: boolean;
+  start: Omit<StartEntryProps, "onClose" | "today" | "initialEvent">;
   subline: string;
 }) {
   const router = useRouter();
@@ -110,8 +119,10 @@ export default function EntriesOverview({
   const [stage, setStage] = useState<DisplayStage | null>(null);
   const [showFinished, setShowFinished] = useState(finishedAll);
   const [query, setQuery] = useState("");
-  const [tile, setTile] = useState<Tile | null>(null);
-  const [starting, setStarting] = useState(false);
+  const [tile, setTile] = useState<Tile | null>(initialTile);
+  const [starting, setStarting] = useState(startEvent !== null);
+  const [initialEvent, setInitialEvent] = useState(startEvent);
+  const [urlParams, setUrlParams] = useState(linkedIn);
 
   const allClubs = sites.every((s) => clubs.has(s.id));
   const open = rows.filter((r) => !r.finished);
@@ -169,6 +180,24 @@ export default function EntriesOverview({
     });
   }
 
+  // Drop ?tile= / ?start= once used, so a refresh doesn't snap back to them.
+  function clearLinkParams() {
+    if (!urlParams) return;
+    setUrlParams(false);
+    router.replace(`/competitions/external-entries${finishedAll ? "?finished=all" : ""}`, { scroll: false });
+  }
+
+  function clickTile(key: Tile) {
+    setTile((prev) => (prev === key ? null : key));
+    clearLinkParams();
+  }
+
+  function closeStart() {
+    setStarting(false);
+    setInitialEvent(null);
+    clearLinkParams();
+  }
+
   function toggleFinished(on: boolean) {
     setShowFinished(on);
     // The default load has finished entries from the last 6 months; turning
@@ -199,7 +228,7 @@ export default function EntriesOverview({
             key={t.key}
             type="button"
             aria-pressed={tile === t.key}
-            onClick={() => setTile((prev) => (prev === t.key ? null : t.key))}
+            onClick={() => clickTile(t.key)}
             className={`rounded-xl border border-line bg-card px-3.5 py-3 text-left shadow-card ${t.className} ${
               tile === t.key ? "outline-2 -outline-offset-1 outline-orange" : ""
             }`}
@@ -395,7 +424,9 @@ export default function EntriesOverview({
 
       {removal && <RemovalCard rows={removal} />}
 
-      {starting && <StartEntryModal {...start} today={today} onClose={() => setStarting(false)} />}
+      {starting && (
+        <StartEntryModal {...start} today={today} initialEvent={initialEvent} onClose={closeStart} />
+      )}
     </>
   );
 }

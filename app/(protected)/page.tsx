@@ -3,6 +3,7 @@ import RoleBadge from "@/components/RoleBadge";
 import WeeklyFocusHero from "@/components/dashboard/WeeklyFocusHero";
 import ProgrammeTiles from "@/components/dashboard/ProgrammeTiles";
 import HowToStrip from "@/components/dashboard/HowToStrip";
+import CompetitionsActionCard from "@/components/dashboard/CompetitionsActionCard";
 import WhatsNewCard from "@/components/dashboard/WhatsNewCard";
 import QuickLinksCard from "@/components/dashboard/QuickLinksCard";
 import ComplianceCard from "@/components/dashboard/ComplianceCard";
@@ -39,6 +40,7 @@ export default async function DashboardPage() {
           <HowToStrip />
         </div>
         <aside>
+          <CompetitionsActionCard />
           <WhatsNewCard />
           <QuickLinksCard />
           <ComplianceCard />

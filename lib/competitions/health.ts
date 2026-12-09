@@ -114,9 +114,17 @@ function activeGymnasts(f: EntryFacts) {
   return f.gymnasts.filter((g) => !g.withdrawn);
 }
 
+/**
+ * entry_deadline − 28 days, or null. For callers holding only the deadline
+ * (the calendar panel shows it on events with no entry the viewer can see).
+ */
+export function poDueFromDeadline(entryDeadline: string | null): string | null {
+  return entryDeadline ? shift(entryDeadline, -PO_LEAD_DAYS) : null;
+}
+
 /** entry_deadline − 28 days, or null. */
 export function poDueBy(f: EntryFacts): string | null {
-  return f.entryDeadline ? shift(f.entryDeadline, -PO_LEAD_DAYS) : null;
+  return poDueFromDeadline(f.entryDeadline);
 }
 
 /** po_due_by − offset (the same date today, Q3), or null. */

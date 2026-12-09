@@ -16,14 +16,30 @@ const LABEL: Record<HealthLevel, string> = {
   grey: "Done",
 };
 
-/** An entry's health as a coloured dot (lib/competitions/health.ts). */
-export default function HealthDot({ level, className = "" }: { level: HealthLevel; className?: string }) {
+/**
+ * An entry's health as a coloured dot (lib/competitions/health.ts). `small`
+ * is the calendar's 8px dot; `title` replaces the hover text (the calendar
+ * shows the stage there).
+ */
+export default function HealthDot({
+  level,
+  className = "",
+  small = false,
+  title,
+}: {
+  level: HealthLevel;
+  className?: string;
+  small?: boolean;
+  title?: string;
+}) {
   return (
     <span
       role="img"
       aria-label={LABEL[level]}
-      title={LABEL[level]}
-      className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full ${DOT[level]} ${className}`}
+      title={title ?? LABEL[level]}
+      className={`inline-block shrink-0 rounded-full ${small ? "h-2 w-2" : "h-2.5 w-2.5"} ${DOT[level]} ${className}`}
     />
   );
 }
+
+export { LABEL as HEALTH_LABELS };

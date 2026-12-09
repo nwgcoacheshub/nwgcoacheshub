@@ -2,7 +2,13 @@ import { createClient } from "@/lib/supabaseServer";
 import { getCapabilities, hasSiteCapability } from "@/lib/capabilities";
 import { formatWeekDate, londonToday } from "@/lib/rota/week";
 import type { SiteOption } from "@/lib/rota/resolveSiteAccess";
-import { dayDateLabel, eventDateLabel, eventTypeShort, isFinished } from "@/lib/competitions/entries";
+import {
+  dayDateLabel,
+  eventDateLabel,
+  eventTypeShort,
+  EXTERNAL_EVENT_TYPES,
+  isFinished,
+} from "@/lib/competitions/entries";
 import {
   displayStage,
   health,
@@ -16,7 +22,11 @@ import { loadEntries, loadRemovalDue } from "@/lib/competitions/loadEntries";
 import EntriesOverview, {
   type OverviewRemovalRow,
   type OverviewRow,
+  type Tile,
 } from "@/components/competitions/entries/EntriesOverview";
+import type { PickEvent } from "@/components/competitions/entries/StartEntryModal";
+
+const TILES: readonly Tile[] = ["signoff", "judges", "red", "amber", "missing"];
 
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -28,14 +38,23 @@ function first(value: string | string[] | undefined): string | undefined {
  * on, missing info and next deadline are all worked out here, on the server,
  * from lib/competitions/health.ts with London's "today"; the client only
  * filters. The one write is Start an entry (comp_start_external_entry, 0036).
+ *
+ * Links in (Phase 4c): ?tile= opens on that tile's filter (the calendar's
+ * summary, the dashboard card); ?start={eventId} opens Start an entry with
+ * that competition picked (the calendar panel). Unknown values are ignored.
  */
 export default async function ExternalEntriesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ finished?: string | string[] }>;
+  searchParams: Promise<{
+    finished?: string | string[];
+    tile?: string | string[];
+    start?: string | string[];
+  }>;
 }) {
-  const { finished: finishedParam } = await searchParams;
+  const { finished: finishedParam, tile: tileParam, start: startParam } = await searchParams;
   const finished = first(finishedParam) === "all" ? "all" : "recent";
+  const startId = first(startParam) ?? null;
 
   const today = formatWeekDate(londonToday());
   const supabase = await createClient();
@@ -43,11 +62,23 @@ export default async function ExternalEntriesPage({
   const { caps } = capabilities;
   const canRemove = caps.has("remove_comp_gymnast_data");
 
-  const [sitesRes, entriesRes, removalRes] = await Promise.all([
+  const [sitesRes, entriesRes, removalRes, startRes] = await Promise.all([
     // Inactive sites too, so an old entry still shows its club's name.
     supabase.from("rota_sites").select("id, name, slug, active").order("sort_order"),
     loadEntries(supabase, { today, finished }),
     canRemove ? loadRemovalDue(supabase, today) : Promise.resolve({ rows: [], error: null }),
+    // The same rules as the Start picker's list: external, not yet finished.
+    // A malformed id errors (22P02) and is ignored like a missing one.
+    startId
+      ? supabase
+          .from("comp_events")
+          .select("id, title, event_type, start_date, comp_event_sites(site_id)")
+          .eq("id", startId)
+          .eq("source", "external")
+          .in("event_type", EXTERNAL_EVENT_TYPES as unknown as string[])
+          .gte("end_date", today)
+          .maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
   ]);
 
   const errors: string[] = [];
@@ -122,6 +153,20 @@ export default async function ExternalEntriesPage({
   const allScope = caps.has("all_sites_scope");
   const viewAll = caps.has("view_all_sites");
 
+  const startEvent =
+    startSites.length > 0 && !startRes.error && startRes.data
+      ? (startRes.data as unknown as PickEvent)
+      : null;
+
+  // A tile the viewer can't see would filter invisibly, so those are ignored too.
+  const tileValue = first(tileParam);
+  const initialTile =
+    TILES.find((t) => t === tileValue) &&
+    !(tileValue === "signoff" && !caps.has("sign_off_competitions")) &&
+    !(tileValue === "judges" && !caps.has("approve_judges"))
+      ? (tileValue as Tile)
+      : null;
+
   return (
     <main className="mx-auto max-w-[1280px] p-6">
       <div className="mb-1.5 flex flex-wrap items-end justify-between gap-2">
@@ -151,6 +196,9 @@ export default async function ExternalEntriesPage({
         canApproveJudges={caps.has("approve_judges")}
         removal={canRemove ? removal : null}
         finishedAll={finished === "all"}
+        initialTile={initialTile}
+        startEvent={startEvent}
+        linkedIn={tileParam !== undefined || startParam !== undefined}
         start={{
           sites: startSites,
           clubLocked: !allScope,

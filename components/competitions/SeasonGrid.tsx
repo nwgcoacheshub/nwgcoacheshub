@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef } from "react";
+import { Fragment, useEffect, useMemo, useRef } from "react";
 import type { SiteOption } from "@/lib/rota/resolveSiteAccess";
 import {
   dayLabel,
@@ -8,7 +8,16 @@ import {
   type CompEvent,
   type SeasonWeek,
 } from "@/lib/competitions/calendar";
+import { STAGE_LABELS } from "@/lib/competitions/health";
+import {
+  DEADLINE_LABELS,
+  deadlineMarkers,
+  type DeadlineMarker,
+  type EntriesByEvent,
+  type EntrySummary,
+} from "@/lib/competitions/summary";
 import { TYPE_STYLES } from "./eventTypeStyles";
+import HealthDot from "./entries/HealthDot";
 
 // Width of the sticky week column, and the least a site column may shrink to
 // before the grid scrolls sideways inside its card.
@@ -16,15 +25,16 @@ const WEEK_COL_PX = 96;
 const SITE_COL_MIN_PX = 118;
 
 /**
- * One competition in one site's cell. `siteId` is the column it's drawn in, so
- * a per-site entry status can be added here later.
+ * One competition in one site's cell. `summary` is that club's entry, when the
+ * viewer can read one: its health dot goes before the title.
  */
 function EventPill({
   event,
+  summary,
   onOpen,
 }: {
   event: CompEvent;
-  siteId: string;
+  summary?: EntrySummary;
   onOpen: (id: string) => void;
 }) {
   return (
@@ -34,8 +44,28 @@ function EventPill({
       title={`${event.title} — ${event.eventType}`}
       className={`my-px flex w-full items-center gap-1 rounded-md border-l-[3px] px-1.5 py-[3px] text-left text-[11.5px] leading-tight text-ink hover:brightness-95 ${TYPE_STYLES[event.eventType].event}`}
     >
+      {summary && <HealthDot level={summary.health} small title={STAGE_LABELS[summary.stage]} />}
       <span className="min-w-0 flex-1 truncate">{event.title}</span>
       <span className="whitespace-nowrap text-[10.5px] text-slate">{dayLabel(event)}</span>
+    </button>
+  );
+}
+
+type SiteMarker = DeadlineMarker & { event: CompEvent };
+
+/** A dashed deadline row in a site's cell ("Show deadlines"). */
+function MarkerRow({ m, onOpen }: { m: SiteMarker; onOpen: (id: string) => void }) {
+  const label = DEADLINE_LABELS[m.kind];
+  return (
+    <button
+      type="button"
+      onClick={() => onOpen(m.event.id)}
+      title={`${label} · ${m.event.title}`}
+      className={`my-px block w-full truncate rounded-md border border-dashed px-1.5 py-0.5 text-left text-[10.5px] ${
+        m.late ? "border-[#E8A49E] text-[#a02a1c]" : "border-[#C9D0D7] text-slate"
+      }`}
+    >
+      {m.late ? "⚠" : "⏰"} {label} {dayLabel({ startDate: m.date, endDate: m.date })} · {m.event.title}
     </button>
   );
 }
@@ -68,6 +98,9 @@ export default function SeasonGrid({
   sites,
   allSitesShown,
   events,
+  entries,
+  showDeadlines,
+  today,
   onOpen,
 }: {
   year: number;
@@ -76,8 +109,13 @@ export default function SeasonGrid({
   sites: SiteOption[];
   /** Every site is shown, so NWG All Competitions span the row. */
   allSitesShown: boolean;
-  /** Already filtered by type. */
+  /** Already filtered by type (and attention). */
   events: CompEvent[];
+  /** Entries the viewer can read, by event then site. */
+  entries: EntriesByEvent;
+  showDeadlines: boolean;
+  /** London date, "YYYY-MM-DD". */
+  today: string;
   onOpen: (id: string) => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -98,6 +136,21 @@ export default function SeasonGrid({
     // Leave the previous week or so visible above it.
     container.scrollTop = Math.max(0, offset - headHeight - 48);
   }, [year]);
+
+  // Deadline markers by site, for shown events with an entry at that site.
+  const markersBySite = useMemo(() => {
+    const out = new Map<string, SiteMarker[]>();
+    if (!showDeadlines) return out;
+    for (const e of events) {
+      for (const s of entries.get(e.id)?.values() ?? []) {
+        const list = out.get(s.siteId) ?? [];
+        for (const m of deadlineMarkers(s, today)) list.push({ ...m, event: e });
+        out.set(s.siteId, list);
+      }
+    }
+    for (const list of out.values()) list.sort((a, b) => a.date.localeCompare(b.date));
+    return out;
+  }, [showDeadlines, events, entries, today]);
 
   const cellBase = "border-b border-r border-line/60 px-[5px] py-1 align-top";
 
@@ -182,7 +235,17 @@ export default function SeasonGrid({
                           e.allSites ? spanning.length === 0 : e.siteIds.includes(s.id)
                         )
                         .map((e) => (
-                          <EventPill key={e.id} event={e} siteId={s.id} onOpen={onOpen} />
+                          <EventPill
+                            key={e.id}
+                            event={e}
+                            summary={entries.get(e.id)?.get(s.id)}
+                            onOpen={onOpen}
+                          />
+                        ))}
+                      {(markersBySite.get(s.id) ?? [])
+                        .filter((m) => m.date >= w.monday && m.date <= w.sunday)
+                        .map((m) => (
+                          <MarkerRow key={`${m.event.id}:${m.kind}`} m={m} onOpen={onOpen} />
                         ))}
                     </td>
                   ))}

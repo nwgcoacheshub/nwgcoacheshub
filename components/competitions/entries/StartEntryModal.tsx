@@ -22,10 +22,12 @@ export type StartEntryProps = {
   siteNames: { id: string; name: string }[];
   /** London date, "YYYY-MM-DD". */
   today: string;
+  /** Pre-picked competition (?start= from the calendar panel), or null. */
+  initialEvent?: PickEvent | null;
   onClose: () => void;
 };
 
-type PickEvent = {
+export type PickEvent = {
   id: string;
   title: string;
   event_type: EventType;
@@ -54,6 +56,7 @@ export default function StartEntryModal({
   defaultSiteId,
   siteNames,
   today,
+  initialEvent = null,
   onClose,
 }: StartEntryProps) {
   const supabase = useMemo(() => createClient(), []);
@@ -69,7 +72,7 @@ export default function StartEntryModal({
   const [results, setResults] = useState<PickEvent[]>([]);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
-  const [picked, setPicked] = useState<PickEvent | null>(null);
+  const [picked, setPicked] = useState<PickEvent | null>(initialEvent);
   // The lookup below, keyed by "eventId:siteId" so a stale answer for another
   // pair is never shown.
   const [existing, setExisting] = useState<{ key: string; id: string | null } | null>(null);
@@ -174,6 +177,11 @@ export default function StartEntryModal({
     setError(null);
   }
 
+  // The picked competition stays listed (first) even when the search's first
+  // 20 don't include it.
+  const shownResults =
+    picked && !results.some((e) => e.id === picked.id) ? [picked, ...results] : results;
+
   function attendingLine(e: PickEvent): string {
     const names = (e.comp_event_sites ?? [])
       .map((s) => nameOf.get(s.site_id))
@@ -274,12 +282,12 @@ export default function StartEntryModal({
             <div className="mt-2 flex max-h-[280px] flex-col gap-1.5 overflow-y-auto">
               {searchError ? (
                 <p className="text-[12.5px] text-[#a02a1c]">{searchError}</p>
-              ) : results.length === 0 ? (
+              ) : shownResults.length === 0 ? (
                 <p className="text-[12.5px] text-slate">
                   {searching ? "Searching…" : "No upcoming external competitions match."}
                 </p>
               ) : (
-                results.map((e) => {
+                shownResults.map((e) => {
                   const on = picked?.id === e.id;
                   return (
                     <label

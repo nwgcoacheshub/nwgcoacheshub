@@ -1,7 +1,7 @@
 -- NWG Coaches Hub — Competitions 0037 (lock the uplift): verification
 --
 -- Companion to supabase/migrations/0037_comp_entries_lock_uplift.sql.
--- Written, not executed.
+-- Applied and verified 2026-12-07 (see the Run line below).
 -- Run 2026-12-07: 0037 applied. Paste A: A1-A8 all passed (after fixing a "char" cast in A8/info). Paste B: 10 passed, 1 skipped (o2: no Coach, Lead Coach or Club Head Coach at Wolverhampton), B9 unchanged.
 --
 -- ---------------------------------------------------------------------------

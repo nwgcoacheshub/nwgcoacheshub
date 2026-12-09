@@ -422,7 +422,7 @@ function Finished({ data }: { data: NextStepData }) {
       <div className={`${cardBodyClass} flex flex-col gap-2.5`}>
         {completed ? (
           <div className={lockClass}>
-            Reminder: coaches log TOIL in PeopleHR; judges and travel expenses go through Zelt.
+            Reminder: coaches log TOIL in Zelt. Judge and travel expenses also go through Zelt.
           </div>
         ) : (
           data.withdrawalNote && (

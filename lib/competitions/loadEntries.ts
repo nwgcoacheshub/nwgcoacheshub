@@ -68,6 +68,35 @@ export async function loadEntries(
   return { entries: rows.map(toEntryListItem), error: null };
 }
 
+/**
+ * Every entry the viewer can read, any status, whose competition overlaps
+ * `from`–`to` (inclusive "YYYY-MM-DD"). The Competition Calendar's grid range:
+ * declined and withdrawn entries come too (grey dots) without loading all
+ * finished history.
+ */
+export async function loadEntriesInRange(
+  supabase: Supabase,
+  { from, to }: { from: string; to: string }
+): Promise<LoadEntriesResult> {
+  const { data, error } = await supabase
+    .from("comp_entries")
+    .select(ENTRY_LIST_SELECT)
+    .lte("comp_events.start_date", to)
+    .gte("comp_events.end_date", from);
+  if (error) return { entries: [], error: `Couldn't load entries: ${error.message}` };
+  return { entries: ((data ?? []) as unknown as EntryListRow[]).map(toEntryListItem), error: null };
+}
+
+/** Every open entry the viewer can read (the dashboard card). */
+export async function loadOpenEntries(supabase: Supabase): Promise<LoadEntriesResult> {
+  const { data, error } = await supabase
+    .from("comp_entries")
+    .select(ENTRY_LIST_SELECT)
+    .not("status", "in", FINISHED_LIST);
+  if (error) return { entries: [], error: `Couldn't load entries: ${error.message}` };
+  return { entries: ((data ?? []) as unknown as EntryListRow[]).map(toEntryListItem), error: null };
+}
+
 /** One entry by id, or null if it doesn't exist or RLS hides it. */
 export async function loadEntry(
   supabase: Supabase,

@@ -3,17 +3,33 @@
 import { useState } from "react";
 import type { SiteOption } from "@/lib/rota/resolveSiteAccess";
 import { dayLabel, type CompEvent, type ListMonth } from "@/lib/competitions/calendar";
+import { STAGE_LABELS } from "@/lib/competitions/health";
+import type { EntriesByEvent, EntrySummary } from "@/lib/competitions/summary";
 import { TYPE_STYLES, typeTagClass } from "./eventTypeStyles";
+import HealthDot from "./entries/HealthDot";
 
 const siteChipClass =
-  "inline-flex items-center rounded-full border border-line bg-white px-[7px] py-0.5 text-[11px] text-slate";
+  "inline-flex items-center gap-1 rounded-full border border-line bg-white px-[7px] py-0.5 text-[11px] text-slate";
 
 /**
- * One attending site on a list row. `siteId` identifies the club, so a
- * per-site entry status can be added here later.
+ * One attending site on a list row, with its entry's health dot and missing
+ * count when the viewer can read that club's entry (the mockup's .sc).
  */
-function SiteChip({ name }: { siteId: string; name: string }) {
-  return <span className={siteChipClass}>{name}</span>;
+function SiteChip({ name, summary }: { name: string; summary?: EntrySummary }) {
+  return (
+    <span className={siteChipClass}>
+      {summary && <HealthDot level={summary.health} small title={STAGE_LABELS[summary.stage]} />}
+      {name}
+      {summary && summary.missingCount > 0 && (
+        <span
+          title={`${summary.missingCount} missing`}
+          className="rounded-full bg-[#FCF3DD] px-[5px] text-[10.5px] font-bold text-[#B07C0C]"
+        >
+          ⚠{summary.missingCount}
+        </span>
+      )}
+    </span>
+  );
 }
 
 /**
@@ -24,6 +40,7 @@ export default function CompList({
   months,
   sites,
   allSitesShown,
+  entries,
   onOpen,
 }: {
   /** Already filtered by type and site. */
@@ -31,6 +48,7 @@ export default function CompList({
   /** Visible sites, in sort order. */
   sites: SiteOption[];
   allSitesShown: boolean;
+  entries: EntriesByEvent;
   onOpen: (id: string) => void;
 }) {
   // Months whose default (past = collapsed, otherwise open) has been flipped.
@@ -94,6 +112,7 @@ export default function CompList({
                   event={e}
                   sites={sites}
                   allSitesShown={allSitesShown}
+                  entries={entries}
                   onOpen={onOpen}
                 />
               ))}
@@ -108,11 +127,13 @@ function ListRow({
   event,
   sites,
   allSitesShown,
+  entries,
   onOpen,
 }: {
   event: CompEvent;
   sites: SiteOption[];
   allSitesShown: boolean;
+  entries: EntriesByEvent;
   onOpen: (id: string) => void;
 }) {
   const attending = sites.filter((s) => event.siteIds.includes(s.id));
@@ -133,7 +154,7 @@ function ListRow({
         {event.allSites ? (
           <span className={siteChipClass}>All clubs</span>
         ) : attending.length > 0 ? (
-          attending.map((s) => <SiteChip key={s.id} siteId={s.id} name={s.name} />)
+          attending.map((s) => <SiteChip key={s.id} name={s.name} summary={entries.get(event.id)?.get(s.id)} />)
         ) : (
           allSitesShown && (
             <span className="inline-flex items-center rounded-full bg-[#EEF0F2] px-[7px] py-0.5 text-[11px] text-status-grey">
