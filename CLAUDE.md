@@ -66,13 +66,12 @@ dropdown open at a time; closes on outside click or Escape:
 - **Gymnastics** — Weekly Overview (live route `/gymnastics/weekly-overview`), Programme
   Resources, Coaching Guides (the latter two currently inert/disabled placeholders — no
   sub-route exists yet)
-- **Competitions** — Competition Calendar, External Competition Entries, Club Competitions,
-  NWG Competitions, Judging Platform (all five currently inert/disabled placeholders). The
-  first two have pages, `/competitions/calendar` and `/competitions/external-entries`,
-  reached by typed URL while testing. **Both nav items are switched on at go-live, after
-  the `[TEST SEED]` data clean-up** (plan §11), since the seed would otherwise be visible to
-  every coach. The other three have no sub-route yet. No capability gate: shown to every
-  active user.
+- **Competitions** — Competition Calendar (live route `/competitions/calendar`) and
+  External Competition Entries (live route `/competitions/external-entries`), switched
+  on at go-live on 2026-12-12 after the `[TEST SEED]` clean-up; Club Competitions,
+  NWG Competitions and Judging Platform (inert/disabled placeholders, no sub-route
+  yet). No capability gate: shown to every active user; RLS decides what each user
+  sees on the pages.
 - **Operations** — Rota (existing `/rota` route, fully functional) and Site SOPs (stub
   route `/operations/site-sops`)
 - **People** — HR Links, My Compliance (currently inert/disabled placeholders — no

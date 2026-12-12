@@ -283,8 +283,8 @@ export default function NavBar({
             }
             label="Competitions"
             items={[
-              { label: "Competition Calendar", disabled: true },
-              { label: "External Competition Entries", disabled: true },
+              { label: "Competition Calendar", href: "/competitions/calendar" },
+              { label: "External Competition Entries", href: "/competitions/external-entries" },
               { label: "Club Competitions", disabled: true },
               { label: "NWG Competitions", disabled: true },
               { label: "Judging Platform", disabled: true },
