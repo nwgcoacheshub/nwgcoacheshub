@@ -259,8 +259,12 @@ function EntryCard({
         <div className="mt-1 text-[11.5px] text-slate-light">{finishedLine}</div>
       ) : (
         <div className="mt-1 text-[11.5px] text-slate">
-          {x.gymnastCount} gymnast{x.gymnastCount === 1 ? "" : "s"} · Waiting on:{" "}
-          <b className="font-semibold">{x.waitingOn}</b>
+          {x.gymnastCount} gymnast{x.gymnastCount === 1 ? "" : "s"}
+          {x.waitingParty !== "none" && (
+            <>
+              {" "}· Waiting on: <b className="font-semibold">{x.waitingOn}</b>
+            </>
+          )}
         </div>
       )}
       {x.reasons.length > 0 && (

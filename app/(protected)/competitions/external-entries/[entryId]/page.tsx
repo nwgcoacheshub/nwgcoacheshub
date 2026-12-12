@@ -324,6 +324,7 @@ export default async function ExternalEntryPage({
         health={h.level}
         stage={displayStage(facts)}
         waitingLabel={waitingOn(facts).label}
+        waitingParty={waitingOn(facts).party}
       />
 
       <EntryStepper current={stepIndex(facts)} allDone={status === "completed"} who={steps} />

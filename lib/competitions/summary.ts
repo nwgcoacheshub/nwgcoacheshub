@@ -14,6 +14,7 @@ import {
   poDueBy,
   waitingOn,
   type DisplayStage,
+  type WaitingParty,
   type HealthLevel,
 } from "@/lib/competitions/health";
 
@@ -28,6 +29,8 @@ export type EntrySummary = {
   missingCount: number;
   /** Full waiting-on label, "—" when nobody. */
   waitingOn: string;
+  /** Who is waiting; "none" when nobody. */
+  waitingParty: WaitingParty;
   /** Non-withdrawn gymnasts. */
   gymnastCount: number;
   /** "YYYY-MM-DD" or null, for each deadline. */
@@ -51,6 +54,7 @@ export function toEntrySummary(e: EntryListItem, today: string): EntrySummary {
     reasons: h.reasons.map((r) => ({ level: r.level, text: r.text })),
     missingCount: missingInfo(e.facts).length,
     waitingOn: waitingOn(e.facts).label,
+    waitingParty: waitingOn(e.facts).party,
     gymnastCount: e.facts.gymnasts.filter((g) => !g.withdrawn).length,
     poDueBy: poDueBy(e.facts),
     entryDeadline: e.facts.entryDeadline,

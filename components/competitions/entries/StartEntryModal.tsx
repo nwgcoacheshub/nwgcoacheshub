@@ -144,6 +144,38 @@ export default function StartEntryModal({
       cancelled = true;
     };
   }, [supabase, picked, siteId]);
+  // The picked competition stays listed (first) even when the search's first
+  // 20 don't include it.
+  const shownResults =
+    picked && !results.some((e) => e.id === picked.id) ? [picked, ...results] : results;
+
+  // Which of the listed competitions the chosen club has already entered,
+  // keyed by club and the listed ids so a stale answer is never shown. An
+  // error shows no labels; the "Open it" button still guards duplicates.
+  const resultIds = shownResults.map((e) => e.id);
+  const resultIdsKey = resultIds.join(",");
+  const enteredKey = siteId && resultIds.length > 0 ? `${siteId}|${resultIdsKey}` : null;
+  const [entered, setEntered] = useState<{ key: string; ids: Set<string> } | null>(null);
+  useEffect(() => {
+    if (!siteId || resultIds.length === 0) return;
+    let cancelled = false;
+    const key = `${siteId}|${resultIdsKey}`;
+    supabase
+      .from("comp_entries")
+      .select("event_id")
+      .eq("site_id", siteId)
+      .in("event_id", resultIds)
+      .then(({ data, error: err }) => {
+        if (cancelled || err) return;
+        setEntered({ key, ids: new Set(((data ?? []) as { event_id: string }[]).map((r) => r.event_id)) });
+      });
+    return () => {
+      cancelled = true;
+    };
+    // resultIdsKey stands for resultIds.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [supabase, siteId, resultIdsKey]);
+  const enteredIds = entered && entered.key === enteredKey ? entered.ids : null;
   const existingEntryId = existing && existing.key === existingKey ? existing.id : null;
 
   // Same title (ignoring case and spaces) on the same start date: a warning
@@ -176,11 +208,6 @@ export default function StartEntryModal({
     setMode("pick");
     setError(null);
   }
-
-  // The picked competition stays listed (first) even when the search's first
-  // 20 don't include it.
-  const shownResults =
-    picked && !results.some((e) => e.id === picked.id) ? [picked, ...results] : results;
 
   function attendingLine(e: PickEvent): string {
     const names = (e.comp_event_sites ?? [])
@@ -301,6 +328,11 @@ export default function StartEntryModal({
                         <b className="text-ink">{e.title}</b>
                         <div className="text-xs text-slate">
                           {dayDateLabel(e.start_date)} · {eventTypeShort(e.event_type)} · {attendingLine(e)}
+                          {enteredIds?.has(e.id) && (
+                            <span className="text-slate-light">
+                              {" "}· {nameOf.get(siteId) ?? "Your club"} has an entry
+                            </span>
+                          )}
                         </div>
                       </div>
                     </label>

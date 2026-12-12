@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { EventType } from "@/lib/competitions/calendar";
-import type { DisplayStage, HealthLevel } from "@/lib/competitions/health";
+import type { DisplayStage, HealthLevel, WaitingParty } from "@/lib/competitions/health";
 import { TYPE_STYLES, typeTagClass } from "@/components/competitions/eventTypeStyles";
 import HealthDot from "@/components/competitions/entries/HealthDot";
 import StagePill from "@/components/competitions/entries/StagePill";
@@ -15,6 +15,7 @@ export default function EntryHeader({
   health,
   stage,
   waitingLabel,
+  waitingParty,
 }: {
   siteName: string;
   title: string;
@@ -25,6 +26,7 @@ export default function EntryHeader({
   health: HealthLevel;
   stage: DisplayStage;
   waitingLabel: string;
+  waitingParty: WaitingParty;
 }) {
   return (
     <>
@@ -58,9 +60,11 @@ export default function EntryHeader({
         <div className="flex flex-wrap items-center gap-2 rounded-[10px] border border-line bg-white px-3 py-2 text-[13px]">
           <HealthDot level={health} />
           <StagePill stage={stage} />
-          <span>
-            Waiting on: <b>{waitingLabel}</b>
-          </span>
+          {waitingParty !== "none" && (
+            <span>
+              Waiting on: <b>{waitingLabel}</b>
+            </span>
+          )}
         </div>
       </div>
     </>
